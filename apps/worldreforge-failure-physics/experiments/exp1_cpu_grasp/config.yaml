@@ -1,0 +1,190 @@
+# Fixed BEFORE the official measured run. Do not edit thresholds after seeing
+# those results. A disclosed physics probe (label yields, no training) may
+# check that success holds and that the three perturbations push, slip, or
+# miss. It does not set a threshold. The official run is seeds 0/1/2.
+exp_id: exp1_cpu_grasp
+hypothesis: >
+  On a planar two-finger gripper and a free object, an action-conditioned
+  residual dynamics model trained only on successful grasps stays within 15%
+  of a copy-first-frame static baseline on held-out push and slip rollouts,
+  on either side.
+  The same model trained on an equal number of trajectories that mix those
+  successes with position, orientation, and closure-timing failures cuts
+  object-position trajectory error by at least 25% relative to the
+  success-only model, both on held-out failures of seen boxes and on push
+  and slip rollouts of unseen disks. This is a clean-room analogue of
+  WorldReforge's failure-data claim. It is not Cosmos3, not Interaction
+  Alignment, and not Surface Correspondence.
+upstream:
+  paper: https://arxiv.org/abs/2611.33925
+  html: https://arxiv.org/html/2611.33925
+  project: https://aim-uofa.github.io/WorldReforge/
+  repo: https://github.com/aim-uofa/WorldReforge
+  license: Apache-2.0
+  copied_code: >
+    None. The repository is Apache-2.0 and ships Cosmos3 Nano inference.
+    This directory does not vendor it. The simulator, the residual model,
+    and the metrics below are a clean-room reading of the abstract, Section
+    3.2, Section 4.2, Section 5.2, and Table 1 through Table 4.
+  bookmark: https://x.com/xiaoanlab/status/2126321394757877768
+  bookmark_note: The X post was not fetched. Claims were checked on the paper HTML.
+  paper_static_object_ade_px: 9.38
+  paper_best_pretrained_gap: >
+    Cosmos3 Edge object ADE 8.40 is 10.4% below the static 9.38. DreamDojo
+    9.57 and LingBot-VA 9.60 are worse than static. Cosmos3 Nano pretrained
+    is 9.07.
+  paper_cosmos3_nano_worldreforge_ade_px: 6.51
+  paper_reduction_overall: 0.282
+  paper_unseen_pretrained_ade_px: 9.86
+  paper_unseen_worldreforge_ade_px: 6.41
+  paper_reduction_unseen: 0.350
+  paper_reforge_only_ade_px: 6.81
+  paper_reforge_only_reduction: 0.249
+  paper_contracted_contact_ade_px: [12.78, 10.48]
+  paper_contracted_contact_reduction: 0.180
+  paper_response_difference_reduction: 0.433
+physics:
+  substep_s: 0.002
+  record_every: 25
+  g_m_s2: 9.81
+  finger_radius_m: 0.012
+  contact_k_n_per_m: 450.0
+  contact_kd_n_s_per_m: 22.0
+  contact_force_cap_n: 1.7
+  tangential_k_n_s_per_m: 28.0
+  table_mu: 0.55
+  angular_damp_per_s: 12.0
+  pinch_overlap_m: 0.005
+  hold_align_rad: 0.25
+  hold_pen_min_m: 0.0003
+  hold_pen_max_m: 0.012
+  hold_center_max_m: 0.016
+  hold_normal_dot_max: -0.2
+scene:
+  n_frames: 24
+  init_xy_noise_m: 0.003
+  init_yaw_noise_rad: 0.03
+  start_reach_m: 0.16
+  transport_m: 0.10
+  open_width_m: 0.15
+  early_shut_width_m: 0.028
+  t_approach_s: 0.30
+  t_close_s: [0.32, 0.48]
+  t_transport_s: [0.50, 0.95]
+  early_close_s: [0.02, 0.16]
+  early_past_m: -0.012
+  late_approach_s: 0.42
+  late_past_m: 0.09
+  late_close_s: [0.55, 0.72]
+  orientation_short_m: 0.018
+perturbation:
+  position_offset_m: [0.058, 0.082]
+  orientation_offset_rad: [0.70, 1.15]
+  success_lateral_std_m: 0.0015
+  success_yaw_std_rad: 0.02
+objects:
+  seen:
+    - {shape: box, mass_kg: 0.16, hx_m: 0.030, hy_m: 0.022, mu: 0.85}
+    - {shape: box, mass_kg: 0.22, hx_m: 0.028, hy_m: 0.026, mu: 0.75}
+    - {shape: box, mass_kg: 0.28, hx_m: 0.034, hy_m: 0.020, mu: 0.95}
+  unseen:
+    - {shape: disk, mass_kg: 0.14, radius_m: 0.022, mu: 0.70}
+    - {shape: disk, mass_kg: 0.34, radius_m: 0.031, mu: 0.55}
+labels:
+  # Primary failure eval keeps push and slip. A miss has almost no object
+  # motion, so a static copy is already right and is not the paper's gap.
+  transport_time_s: 0.50
+  hold_fraction_min: 0.50
+  hold_disp_min_m: 0.05
+  push_disp_min_m: 0.02
+  slip_yaw_min_rad: 0.35
+  slip_disp_min_m: 0.01
+data:
+  # Every trained model sees this many trajectories and the same step budget.
+  # The mix is half success and half failure. Failures are stratified across
+  # the four commanded perturbations, including late misses.
+  n_train: 192
+  mix_failure_fraction: 0.5
+  failure_kinds: [position, orientation, early_close, late_close]
+  # Gated failure eval is push and slip only. Late misses stay in training.
+  eval_failure_kinds: [position, orientation, early_close]
+  n_holding_eval: 48
+  n_failure_eval: 64
+  n_unseen_eval: 48
+  horizon: 16
+  unroll_k: 4
+model:
+  hidden: 128
+  lr: 0.002
+  weight_decay: 0.00001
+  steps: 800
+  batch_size: 128
+  grad_clip: 1.0
+  output_init: 0.01
+  position_weight: 1.0
+  angle_weight: 0.35
+  velocity_weight: 0.05
+seeds: [0, 1, 2]
+metrics:
+  primary: object_position_ade_m
+  definition: >
+    Open-loop action-conditioned rollout from frame 0 for H=16 recorded
+    frames (0.80 s). ADE is the mean Euclidean error of the object centre
+    over frames 1..H. The static baseline repeats the frame-0 centre.
+    Held-out failures are push and slip on seen boxes. Unseen is push and
+    slip on disks whose mass, radius, and friction are outside the training
+    objects. Success-only, failures-only, and the 50/50 mix use the same
+    trajectory count and the same optimizer budget. Mass and friction are
+    not model inputs. Half-extents are inputs because size is visible.
+  reported_not_gated:
+    - object_position_fde_m
+    - holding_ade_m
+    - failures_only_vs_success_on_failures
+    - success_vs_failures_only_on_holding
+    - mixed_vs_static_on_failures
+    - mixed_vs_static_on_unseen
+thresholds:
+  # "Within 15%" is two-sided. The paper's best pretrained model (Cosmos3
+  # Edge, 8.40 vs static 9.38) is 10.4% lower, and the two worse models
+  # (DreamDojo 9.57, LingBot-VA 9.60) are about 2% higher. 15% is a little
+  # looser than that band because this residual model sees low-dimensional
+  # state, not pixels. The partial band is 30%: still the same order as
+  # the static error, not a different regime.
+  success_vs_static_max_abs_gap: 0.15
+  success_vs_static_partial_abs_gap: 0.30
+  # 25% sits under the paper's 28.2% Cosmos3 Nano WorldReforge reduction
+  # (9.07 to 6.51 px) and under the 35.0% unseen reduction (9.86 to 6.41).
+  # Reforge data alone, without IA/SC, is 24.9% (9.07 to 6.81). The toy
+  # compares a matched-count success+failure mix to success-only. It does
+  # not re-measure Cosmos3.
+  mixed_vs_success_min_reduction_failures: 0.25
+  mixed_vs_success_min_reduction_unseen: 0.25
+  partial_min_reduction: 0.10
+  pass_condition: >
+    Let gap = |ADE_static - ADE_success| / ADE_static on held-out seen
+    push/slip rollouts. Let reduction_fail and reduction_unseen be
+    (ADE_success - ADE_mixed) / ADE_success on seen push/slip and on unseen
+    push/slip. PASS requires gap <= 0.15 AND reduction_fail >= 0.25 AND
+    reduction_unseen >= 0.25. Each ADE is the unweighted mean of the three
+    seed means.
+  status_rule: >
+    PASS if the pass_condition holds.
+    PARTIAL if gap <= 0.30 AND both reductions are >= 0.10 AND at least one
+    reduction is >= 0.25.
+    FAIL otherwise.
+    The failures-only versus holding-only comparison is reported and is not
+    part of this rule. Breakpoints are not part of this rule.
+complementary:
+  note: >
+    Reported only. Supported when failures-only ADE is lower than
+    success-only ADE on seen push/slip, and success-only ADE is lower than
+    failures-only ADE on held-out holding. The paper's Section 5.2 statement
+    is that failed contact teaches object response and successful holding
+    teaches persistence. The 18.0% contracted-contact figure is quoted, not
+    a gate.
+breakpoints:
+  seed: 0
+  steps: 400
+  failure_fraction: [0.0, 0.1, 0.25, 0.5, 0.75, 1.0]
+  perturbation_scale: [0.25, 0.5, 1.0, 2.0, 3.0]
+  horizon: [1, 4, 8, 16, 23]

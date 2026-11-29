@@ -1,0 +1,26 @@
+worldreforge-failure-physics — NOTICE
+
+This directory is a CPU-only clear experiment. The simulator and the residual
+dynamics model are a clean-room reading of WorldReforge (arXiv:2611.33925).
+No file from github.com/aim-uofa/WorldReforge is copied here.
+
+  WorldReforge
+  Copyright 2026 WorldReforge Authors
+  https://github.com/aim-uofa/WorldReforge
+  License: Apache License, Version 2.0
+  Paper: https://arxiv.org/abs/2611.33925
+  Project: https://aim-uofa.github.io/WorldReforge/
+
+The upstream repository ships Cosmos3 Nano inference and evaluation. It was
+not vendored. Reproducing Table 1 needs a GPU, the Cosmos Framework, and
+the released checkpoints. That path is described in notebooks/ and was not run.
+
+Found via a bookmarked X post by @xiaoanlab. That post was not fetched.
+The static-baseline gap, the 28.2% and 35.0% object-ADE reductions, and the
+complementary-physics statement were checked on the paper HTML:
+  https://x.com/xiaoanlab/status/2126321394757877768
+
+This experiment is not Cosmos3, not a pixel world model, and not a robot.
+No paper number was re-measured.
+
+No warranty. Research / demo use.

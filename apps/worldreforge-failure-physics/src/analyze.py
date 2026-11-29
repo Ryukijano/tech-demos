@@ -207,7 +207,7 @@ def raw_breakpoint_seed(raw: dict[str, Any]) -> int:
 
 
 def _grouped_bars(ax: plt.Axes, raw: dict[str, Any]) -> None:
-    splits = [("failure", "Seen push/slip"), ("unseen", "Unseen push/slip"), ("holding", "Holding")]
+    splits = [("failure", "Seen failures"), ("unseen", "Unseen disks"), ("holding", "Holding")]
     models = [("static", "Static", GRAY), ("success", "Success-only", BLUE), ("mixed", "Success+failure", GREEN), ("failures_only", "Failures-only", VERM)]
     seeds = _seed_rows(raw)
     x = np.arange(len(splits), dtype=float)
@@ -224,8 +224,9 @@ def _grouped_bars(ax: plt.Axes, raw: dict[str, Any]) -> None:
     ax.set_xticks(x)
     ax.set_xticklabels([title for _key, title in splits])
     ax.set_ylabel("Object-centre ADE (m)")
+    ax.set_ylim(0.0, 0.105)
     ax.set_title("A  Trajectory error")
-    _bold_legend(ax, frameon=False, fontsize=8, ncol=2)
+    _bold_legend(ax, frameon=False, fontsize=8, ncol=2, loc="upper right")
 
 
 def _fraction_panel(ax: plt.Axes, raw: dict[str, Any]) -> None:

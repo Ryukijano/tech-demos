@@ -85,12 +85,13 @@ def _draw_panel(ax: plt.Axes, episode: dict[str, Any], frame: int, rf: float, ti
     ax.set_xlim(-0.22, 0.28)
     ax.set_ylim(-0.18, 0.20)
     ax.add_patch(Rectangle((-0.24, -0.20), 0.56, 0.42, facecolor="#F4F1EA", edgecolor="none", zorder=0))
-    ax.plot(x[: frame + 1], y[: frame + 1], color=GT, linewidth=2.0, solid_capstyle="round", label="Recorded", zorder=2)
-    # Predictions are for frames 1..H, so index frame-1 is the prediction of this frame.
+    # Predictions are for frames 1..H. Draw them under the recorded path.
     if frame >= 1:
         end = min(frame, pred_s.shape[0])
-        ax.plot(pred_s[:end, 0], pred_s[:end, 1], color=BLUE, linewidth=1.6, linestyle="--", label="Success-only", zorder=2)
-        ax.plot(pred_m[:end, 0], pred_m[:end, 1], color=GREEN, linewidth=1.8, linestyle="-", label="Success+failure", zorder=2)
+        ax.plot(pred_s[:end, 0], pred_s[:end, 1], color=BLUE, linewidth=2.0, linestyle="--", label="Success-only", zorder=2)
+        ax.plot(pred_m[:end, 0], pred_m[:end, 1], color=GREEN, linewidth=2.0, linestyle="-", label="Success+failure", zorder=2)
+    ax.plot(x[: frame + 1], y[: frame + 1], color="white", linewidth=4.2, solid_capstyle="round", zorder=4)
+    ax.plot(x[: frame + 1], y[: frame + 1], color=GT, linewidth=2.2, solid_capstyle="round", label="Recorded", zorder=5)
     ax.add_patch(_object_patch(x[frame], y[frame], th[frame], hx, hy, float(episode["shape"])))
     f1, f2 = _fingers(grip[frame, 0], grip[frame, 1], grip[frame, 2], grip[frame, 3], rf)
     for finger in (f1, f2):
@@ -141,6 +142,8 @@ def _ffmpeg(frame_dir: Path, dest: Path, fps: int) -> None:
             "libx264",
             "-pix_fmt",
             "yuv420p",
+            "-vf",
+            "scale=trunc(iw/2)*2:trunc(ih/2)*2",
             "-crf",
             "20",
             str(dest),

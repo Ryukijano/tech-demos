@@ -2,7 +2,9 @@
 
 CPU-only clear experiment on the failure-data claim in **WorldReforge** (Zhao, Liu, Zhang, Li, Huang, Zhao, Shi, Zhang, Chen & Shen, arXiv:2611.33925). Found via a bookmarked X post by [@xiaoanlab](https://x.com/xiaoanlab/status/2126321394757877768). That post was **not** fetched. The claims below were checked on the [paper HTML](https://arxiv.org/html/2611.33925), the [project page](https://aim-uofa.github.io/WorldReforge/), and the [repository README](https://github.com/aim-uofa/WorldReforge). Upstream code is **Apache-2.0**. Nothing from that repo is vendored. This directory is a clean-room analogue. See `NOTICE`.
 
-The still and the clip are written by `./run_all.sh` under `artifacts/`.
+![four grasps](artifacts/worldreforge-failure-physics.png)
+
+*Seed 0, frame 14. Black is the recorded centre. Blue dashed is the success-only rollout. Green is success+failure. The mix wanders off the hold and off the push. Video: [`artifacts/worldreforge-failure-physics.mp4`](artifacts/worldreforge-failure-physics.mp4).*
 
 ## What the paper reports
 
@@ -20,17 +22,35 @@ On a planar two-finger gripper and a free box, a small action-conditioned residu
 
 This does not test Interaction Alignment, Surface Correspondence, or Cosmos3.
 
-## Status
+## Status (honest): **FAIL**
 
-The pass rule is fixed in `experiments/exp1_cpu_grasp/config.yaml` before the official run. `src/analyze.py` writes `status.json` from that rule. The measured table is added in the commit that records the run. Until that file exists, there is no status.
+The pass rule was fixed in `config.yaml` before this run. **PASS** needed every row. **PARTIAL** would have needed an absolute static gap of at most 30%, both reductions at least 10%, and at least one reduction at 25%. **FAIL** otherwise. The complementary comparison and the breakpoints are not part of the rule.
 
-**PASS** needs every row below. **PARTIAL** if the absolute static gap is at most 30%, both reductions are at least 10%, and at least one reduction reaches 25%. **FAIL** otherwise. The complementary comparison and the breakpoints are not part of the rule.
+| Check (fixed before the run) | Threshold | Result |
+|---|---|---|
+| Success-only vs static on seen push/slip, \(\lvert\mathrm{ADE}_\mathrm{static}-\mathrm{ADE}_\mathrm{success}\rvert/\mathrm{ADE}_\mathrm{static}\) | ≤ 0.15 | **missed** (0.716; success-only is worse) |
+| Success+failure vs success-only on seen push/slip | ≥ 0.25 lower | **missed** (0.231) |
+| Success+failure vs success-only on unseen-disk push/slip | ≥ 0.25 lower | **missed** (−0.311; the mix is worse) |
 
-| Check (fixed before the run) | Threshold |
-|---|---|
-| Success-only vs static on seen push/slip, \(\lvert\mathrm{ADE}_\mathrm{static}-\mathrm{ADE}_\mathrm{success}\rvert/\mathrm{ADE}_\mathrm{static}\) | ≤ 0.15 |
-| Success+failure vs success-only on seen push/slip | ≥ 0.25 lower |
-| Success+failure vs success-only on unseen-disk push/slip | ≥ 0.25 lower |
+### Per seed (object-centre ADE, metres)
+
+| Seed | Failure static | Failure success | Failure mix | Failure failures-only | Unseen success | Unseen mix | Holding success | Holding failures-only |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0.0300 | 0.0506 | 0.0409 | 0.0351 | 0.0491 | 0.0633 | 0.0036 | 0.0465 |
+| 1 | 0.0287 | 0.0562 | 0.0391 | 0.0353 | 0.0494 | 0.0617 | 0.0051 | 0.0585 |
+| 2 | 0.0302 | 0.0458 | 0.0374 | 0.0383 | 0.0392 | 0.0556 | 0.0051 | 0.0491 |
+
+Means: seen-failure static **0.0296 m**, success-only **0.0509 m**, mix **0.0391 m**. Unseen success-only **0.0459 m**, mix **0.0602 m**, static **0.0205 m**. The mix is also worse than static on seen failures (−32%) and on unseen disks (−194%). Those two comparisons were pre-registered as reported, not gated.
+
+The success-only model does learn a hold. On held-out successful grasps its ADE is **0.0046 m** against a static **0.0136 m**. It then applies that lift off the happy path, which is why it loses to a copy of the first frame on pushes and slips. That is not the paper's failure mode. The paper's pretrained models stay near the first frame. This one invents a grasp.
+
+The optional complementary probe is **supported**, and it is not a gate. Failures-only ADE on seen push/slip is **0.0363 m**, below success-only **0.0509 m**. Success-only ADE on holding is **0.0046 m**, below failures-only **0.0513 m**. Mixing them does not keep the good hold: the mix's holding ADE is **0.0255 m**.
+
+The model has **19,847** parameters. The three seeds took **19.1 s**. The gradient check relative error was **3.7×10⁻¹⁰**.
+
+![plot](experiments/exp1_cpu_grasp/plot.png)
+
+Tables: `experiments/exp1_cpu_grasp/results.md`. Verdict: `status.json`.
 
 The 15% band is a little looser than the paper's pretrained models, which sit between 10.4% below static and about 2% above it. The partial band is 30%. The 25% bars sit under the paper's 28.2% overall and 35.0% unseen WorldReforge reductions, and next to the 24.9% reduction from Reforge data alone. They compare two diets at a matched trajectory count. They are not a Cosmos3 measurement.
 
@@ -39,18 +59,18 @@ The 15% band is a little looser than the paper's pretrained models, which sit be
 - **Scene.** A kinematic two-finger gripper and a free box or disk on a plane. Contact is a capped spring-damper plus Coulomb friction, integrated with semi-implicit Euler at 2 ms and recorded every 50 ms. A grasp locks the object to the wrist only when both contacts push from opposite sides, the object is centred, the jaw is at a pinch opening, and a box is aligned with the wrist. Mass and friction are not given to the model. Half-extents are, because size would be visible.
 - **Diets.** 192 trajectories and 800 Adam steps for each model. Success-only is 192 holds. Failures-only is 192 commanded perturbations, stratified across position, orientation, early close, and late close. The mix is 96 and 96. Late closes usually miss and are kept in training because a failed pickup is part of the paper's set. The gated eval drops them: a miss has almost no object motion, so the static copy is already right.
 - **Eval.** Open-loop rollout for 16 frames (0.80 s), conditioned on the recorded gripper motion. ADE is the mean Euclidean error of the object centre over frames 1–16. The static baseline repeats frame 0. Seen eval is push and slip on the training boxes. Unseen eval is push and slip on two disks (different mass, radius, and friction). Holding eval is held-out successful grasps, reported for the complementary probe.
-- **Model.** Residual MLP, 18→128→128→7, tanh, small output init. Multi-step (K=4) mean squared error on pose and a light velocity term. `status.json` records the parameter count from the run.
+- **Model.** Residual MLP, 18→128→128→7, tanh, small output init. Multi-step (K=4) mean squared error on pose and a light velocity term. The run counted 19,847 parameters.
 - **Pre-registration.** Thresholds were written before the official seeds. A physics probe checked that success holds and that position, orientation, and early close move the object. It did not set a threshold.
 - **Seeds.** 0, 1, 2, in separate processes. NumPy vectorises the episodes inside each seed.
 - **Machine.** Python 3, NumPy, Matplotlib. No MuJoCo and no GPU.
 
 ## Breakpoints
 
-Seed 0, not part of the PASS rule. Written to `breakpoints.md` after the run.
+Seed 0, not part of the PASS rule. Full table: `breakpoints.md`. The fraction retrains use 400 steps, so the zero-fraction row is not the official success-only model.
 
-- **Failure fraction** of a matched 192-trajectory budget: 0, 0.10, 0.25, 0.50, 0.75, 1. Retrained for 400 steps, so the zero-fraction row is not the official success-only model.
-- **Perturbation scale** 0.25× through 3× on the frozen seed-0 models. Very small offsets stop being pushes. Very large offsets miss the object.
-- **Horizon** 1, 4, 8, 16, and 23 frames. Error should grow with the horizon.
+- **Failure fraction.** Holding ADE rises from 0.0047 m at fraction 0 to 0.0611 m at fraction 1. Push/slip ADE is lowest at fraction 0.50 (0.0367 m) and is not monotone. More failure data teaches contact and spends the hold.
+- **Perturbation scale.** At 0.25× the mix (0.0312 m) does not beat success-only (0.0306 m). At 1× it does (0.0362 vs 0.0536). At 3× the push/slip quota is not filled — the fingers miss — and both models are worse than static (0.0176 m): success-only 0.0780 m, mix 0.0583 m.
+- **Horizon.** At H=1 the object has not moved, so static ADE is 0.0000 m while the mix is already 0.0302 m. By H=16 the mix (0.0409 m) beats success-only (0.0506 m) and still loses to static (0.0300 m). By H=23 it is 0.0437 m against static 0.0385 m and success-only 0.0657 m.
 
 ## Run (CPU)
 

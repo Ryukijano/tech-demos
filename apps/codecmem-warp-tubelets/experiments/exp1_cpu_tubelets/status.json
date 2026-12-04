@@ -1,0 +1,130 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "psnr_min_db",
+      "met": true,
+      "value": 67.68356190376913,
+      "bar": 28.0
+    },
+    {
+      "name": "token_ratio_max",
+      "met": true,
+      "value": 0.07745181405895692,
+      "bar": 0.2
+    },
+    {
+      "name": "psnr_margin_vs_uniform_db",
+      "met": true,
+      "value": 58.81076954486537,
+      "bar": 2.0
+    },
+    {
+      "name": "psnr_margin_vs_nowarp_db",
+      "met": true,
+      "value": 55.74017604219014,
+      "bar": 1.0
+    },
+    {
+      "name": "probe_rmse_max_px",
+      "met": true,
+      "value": 0.02431841232706029,
+      "bar": 4.0
+    },
+    {
+      "name": "probe_not_worse_than_uniform",
+      "met": true,
+      "value": -21.114465685782122,
+      "bar": 0.0
+    },
+    {
+      "name": "dense_probe_rmse_max_px",
+      "met": true,
+      "value": 0.01641515160823856,
+      "bar": 1.5
+    }
+  ],
+  "summary": {
+    "dense_psnr": {
+      "mean": 99.0,
+      "std": 0.0
+    },
+    "dense_probe": {
+      "mean": 0.01641515160823856,
+      "std": 0.02843187659941515
+    },
+    "uniform_psnr": {
+      "mean": 8.872792358903757,
+      "std": 0.047215416731626575
+    },
+    "uniform_probe": {
+      "mean": 21.13878409810918,
+      "std": 3.3147828522180003
+    },
+    "nowarp_psnr": {
+      "mean": 11.94338586157899,
+      "std": 0.02048908423939222
+    },
+    "nowarp_probe": {
+      "mean": 0.5499728370921732,
+      "std": 0.16623963792093555
+    },
+    "codec_psnr": {
+      "mean": 67.68356190376913,
+      "std": 15.841450289656423
+    },
+    "codec_probe": {
+      "mean": 0.02431841232706029,
+      "std": 0.02168305830204854
+    },
+    "ratio": {
+      "mean": 0.07745181405895692,
+      "std": 0.001241091261914469
+    },
+    "fps": {
+      "mean": 118.89763122754385,
+      "std": 2.6502737131284593
+    }
+  },
+  "per_seed": [
+    {
+      "dense_psnr": 99.0,
+      "dense_probe": 0.0,
+      "uniform_psnr": 8.868561706974896,
+      "uniform_probe": 20.4363171473415,
+      "nowarp_psnr": 11.926005742890638,
+      "nowarp_probe": 0.3580944863921102,
+      "codec_psnr": 50.905821134849226,
+      "codec_probe": 0.013888835907891918,
+      "ratio": 0.07769982993197279,
+      "fps": 121.02033742877445
+    },
+    {
+      "dense_psnr": 99.0,
+      "dense_probe": 0.0,
+      "uniform_psnr": 8.921980731990013,
+      "uniform_probe": 18.231537790731142,
+      "nowarp_psnr": 11.965977402094358,
+      "nowarp_probe": 0.650670280567428,
+      "codec_psnr": 69.76116392934524,
+      "codec_probe": 0.009820946248573275,
+      "ratio": 0.07855017006802721,
+      "fps": 119.7453458423181
+    },
+    {
+      "dense_psnr": 99.0,
+      "dense_probe": 0.04924545482471568,
+      "uniform_psnr": 8.827834637746358,
+      "uniform_probe": 24.74849735625489,
+      "nowarp_psnr": 11.938174439751975,
+      "nowarp_probe": 0.6411537443169809,
+      "codec_psnr": 82.38370064711289,
+      "codec_probe": 0.04924545482471568,
+      "ratio": 0.07610544217687075,
+      "fps": 115.92721041153904
+    }
+  ],
+  "wall_s": 15.72529402400005,
+  "k_max": 32,
+  "psnr_cap_db": 99.0
+}

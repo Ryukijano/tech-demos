@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tech Demos · Gyanateet Dutta (@Ryukijano)</title>
-  <meta name="description" content="A monorepo of small, honest kits and UIs for new AI models and runtimes: a WorldReforge failure-physics grasp toy on CPU, a PhysCaP mass and stiffness probe on CPU, an Attention Latent Feedback toy, an RL rollout-replay toy, a JEPA content–geometry latent-map toy, a lattice-surgery logical-teleportation experiment, an Energy-Based Reasoner test-time descent experiment, a Willow stability timelike-error toy, a stable-envs state-replay disk and lossless-render experiment, a Déjà View loop-count compute/quality-dial experiment, a RaCo vs ALIKED rotation-repeatability experiment, an e-means vs FAISS k-means CPU experiment, a QMapAnything token-quantization toy, a MuJoCo 4.0 speculative-contacts tunneling experiment, a Value Forcing return-distribution toy, a FlexGlue covisibility-vs-doppelganger CPU experiment, a world2vec continuous-time latent dynamics toy, a Platonic JEPA alignment toy, a MoRE reused-experts char-LM toy, a looped-transformer addition toy, a NanoDreamer MinAtar world-model toy, an auditable SAE text detector, a binary discrete diffusion Sudoku toy, a syndrome-mitigation QEC experiment, a correction-training 2D toy, LoMa matching, chest X-ray bone suppression, active borylation, EmbeddingGemma 2, PixelUMM, JEPA-Anything, and llama.cpp Decision Models.">
+  <meta name="description" content="A monorepo of small, honest kits and UIs for new AI models and runtimes: a CodecMem warp-tubelet memory toy on CPU, a WorldReforge failure-physics grasp toy on CPU, a PhysCaP mass and stiffness probe on CPU, an Attention Latent Feedback toy, an RL rollout-replay toy, a JEPA content–geometry latent-map toy, a lattice-surgery logical-teleportation experiment, an Energy-Based Reasoner test-time descent experiment, a Willow stability timelike-error toy, a stable-envs state-replay disk and lossless-render experiment, a Déjà View loop-count compute/quality-dial experiment, a RaCo vs ALIKED rotation-repeatability experiment, an e-means vs FAISS k-means CPU experiment, a QMapAnything token-quantization toy, a MuJoCo 4.0 speculative-contacts tunneling experiment, a Value Forcing return-distribution toy, a FlexGlue covisibility-vs-doppelganger CPU experiment, a world2vec continuous-time latent dynamics toy, a Platonic JEPA alignment toy, a MoRE reused-experts char-LM toy, a looped-transformer addition toy, a NanoDreamer MinAtar world-model toy, an auditable SAE text detector, a binary discrete diffusion Sudoku toy, a syndrome-mitigation QEC experiment, a correction-training 2D toy, LoMa matching, chest X-ray bone suppression, active borylation, EmbeddingGemma 2, PixelUMM, JEPA-Anything, and llama.cpp Decision Models.">
   <meta property="og:title" content="Tech Demos">
   <meta property="og:description" content="Small, honest kits and UIs for new AI models and runtimes, by Gyanateet Dutta (@Ryukijano).">
   <meta property="og:image" content="https://ryukijano.github.io/tech-demos/assets/decision-models-ui.png">
@@ -21,7 +21,7 @@
       <p class="subtitle">Small, honest kits and UIs for new AI models and runtimes, kept in one monorepo with one folder per demo.</p>
       <div class="hero-actions">
         <a class="btn primary" href="https://github.com/Ryukijano/tech-demos">View the repo on GitHub</a>
-        <a class="btn" href="#demos">Browse the 32 demos</a>
+        <a class="btn" href="#demos">Browse the 33 demos</a>
       </div>
       <p class="byline">By <a href="https://github.com/Ryukijano">Gyanateet Dutta</a> · <a href="https://github.com/Ryukijano">@Ryukijano</a></p>
     </div>
@@ -31,6 +31,35 @@
     <p class="note">These demos run on your own machine. This page shows recordings and status; follow each README to run them.</p>
 
     <section class="grid">
+
+      <!-- 0. CodecMem warp tubelets (CPU, clean-room) -->
+      <article class="card">
+        <div class="media">
+          <video src="assets/codecmem-warp-tubelets.mp4" poster="assets/codecmem-warp-tubelets.png" muted controls playsinline preload="metadata" aria-label="A red sprite on scrolling noise, the codec reconstruction, a uniform subsample, and the stored tubelets"></video>
+        </div>
+        <div class="body">
+          <div class="badges">
+            <span class="badge green">CPU · tubelet codec · clean-room</span>
+            <span class="badge green">Hypothesis: PASS</span>
+            <span class="badge muted">warp · tokens · tracking probe</span>
+          </div>
+          <h2>CodecMem warp tubelets</h2>
+          <p>Clean-room codec from Zhu, Liu, Berner, Sun, Shen, Huang, Li, Mazumdar, Karp, Liu, Turki, Wetzstein, Armeni, De Mello &amp; Trevithick, <a href="https://arxiv.org/abs/2612.04174">arXiv:2612.04174</a> (found via <a href="https://x.com/liyuan_zz/status/2128526423971233955">@liyuan_zz</a> and <a href="https://x.com/_akhaliq/status/2128584209233228259">@_akhaliq</a>; the posts were not fetched). A 64×64 clip is predicted by warping the codec’s own previous frame. Extra multi-scale tubelets are stored only where the warp is still wrong. No CodecMem code was released. Seeds 0/1/2.</p>
+          <ul class="facts">
+            <li>PASS: codec PSNR 67.68 ± 15.84 dB (bar 28). Every clip is between 45.0 dB and the 99 dB cap. Tokens are 7.7% of dense patches (bar 20%). Uniform at the same budget is 8.87 dB; no-warp is 11.94 dB</li>
+            <li>Sprite position read from the stored thumbnails only: codec RMSE 0.02 px, uniform 21.14 ± 3.31 px (bar: codec ≤ 4 px and not worse than uniform). The flow is not a stored token</li>
+            <li>Breaks below: a scene cut falls to 27.0 dB, and noise of σ = 0.08 falls to 22.6 dB. 12 px motion stays at 44.6 dB. Measured encode rate is 119 fps on this 64×64 CPU toy. The paper’s 126 fps is an H100 figure and was not re-run</li>
+          </ul>
+          <pre><code>cd apps/codecmem-warp-tubelets
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+./run_all.sh</code></pre>
+          <div class="links">
+            <a href="https://github.com/Ryukijano/tech-demos/tree/main/apps/codecmem-warp-tubelets">App folder</a>
+            <a href="https://github.com/Ryukijano/tech-demos/blob/main/apps/codecmem-warp-tubelets/README.md">README</a>
+          </div>
+        </div>
+      </article>
 
       <!-- 0. WorldReforge failure physics (CPU planar grasp, clean-room) -->
       <article class="card">

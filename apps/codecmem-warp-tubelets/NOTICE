@@ -1,0 +1,33 @@
+codecmem-warp-tubelets — NOTICE
+
+This directory is a CPU-only clear experiment. The codec is a clean-room
+reading of CodecMem (Zhu et al., arXiv:2612.04174), Section 4.1 and
+Supplement A. No upstream source file is copied here.
+
+  CodecMem
+  Liyuan Zhu and co-authors, NVIDIA and Stanford
+  Paper: https://arxiv.org/abs/2612.04174
+  HTML: https://arxiv.org/html/2612.04174
+  Project: https://research.nvidia.com/labs/amri/projects/codecmem
+
+The paper and the project page do not link a CodecMem code release. The
+paper says the codec was written in CUDA and that the baselines were ported
+into NVIDIA FastGen:
+
+  NVIDIA FastGen
+  https://github.com/NVlabs/FastGen
+  License: Apache License, Version 2.0
+
+FastGen is not vendored. It does not contain this codec. DIS optical flow
+(Kroeger, Timofte, Dai, and Van Gool, ECCV 2016) is not vendored. The flow
+in src/flow.py is a full-resolution integer tile search, not DIS.
+
+Found via two bookmarked X posts, by @liyuan_zz and @_akhaliq. Those posts
+were not fetched. The abstract, the 18× inference-FLOP claim, the tracking
+numbers, the 28 dB quality gate, and the H100 frame rates were checked on
+the paper HTML and the project page.
+
+This experiment is not Wan2.1, not a VAE, and not a world-action model.
+No paper frame rate was re-measured. No GPU was used.
+
+No warranty. Research / demo use.

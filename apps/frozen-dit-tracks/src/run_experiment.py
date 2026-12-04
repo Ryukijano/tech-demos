@@ -22,7 +22,7 @@ from frozen_dit_tracks.visibility import search_grid, visible_mask
 
 from metrics import snap_token_centres
 from readout import force_query_visible, score_tracks, track_spec
-from synth import make_clip
+from synth import clip_fingerprint, make_clip
 
 APP = Path(__file__).resolve().parents[1]
 EXP = APP / "experiments" / "exp1_cpu_readout"
@@ -252,6 +252,11 @@ def main() -> None:
         print(f"smoke {clip['name']} forwards {out['forwards']} seconds {out['seconds']:.3f}")
         return
     sel_clips = _selection_clips(cfg)
+    eval_clips = _eval_clips(cfg)
+    sel_ids = {clip_fingerprint(clip) for clip in sel_clips}
+    overlap = [str(clip["name"]) for clip in eval_clips if clip_fingerprint(clip) in sel_ids]
+    if overlap:
+        raise SystemExit(f"eval clips repeat the selection set: {overlap}")
     betas = [float(beta) for beta in cfg["selection"]["betas"]]
     sel_specs = [_spec(clip, beta, 5, standin, geometry) for beta in betas for clip in sel_clips]
     sel_outs = _map(sel_specs)
@@ -260,7 +265,6 @@ def main() -> None:
     rule, threshold, rule_table = _select_visibility(sel_clips, chosen)
     print(f"selected beta {beta} visibility {rule} threshold {_json_thr(threshold)}")
 
-    eval_clips = _eval_clips(cfg)
     eval_specs = []
     for clip in eval_clips:
         eval_specs.append(_spec(clip, beta, int(cfg["eval"]["window"]), standin, geometry))

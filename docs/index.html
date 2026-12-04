@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tech Demos · Gyanateet Dutta (@Ryukijano)</title>
-  <meta name="description" content="A monorepo of small, honest kits and UIs for new AI models and runtimes: a CodecMem warp-tubelet memory toy on CPU, a WorldReforge failure-physics grasp toy on CPU, a PhysCaP mass and stiffness probe on CPU, an Attention Latent Feedback toy, an RL rollout-replay toy, a JEPA content–geometry latent-map toy, a lattice-surgery logical-teleportation experiment, an Energy-Based Reasoner test-time descent experiment, a Willow stability timelike-error toy, a stable-envs state-replay disk and lossless-render experiment, a Déjà View loop-count compute/quality-dial experiment, a RaCo vs ALIKED rotation-repeatability experiment, an e-means vs FAISS k-means CPU experiment, a QMapAnything token-quantization toy, a MuJoCo 4.0 speculative-contacts tunneling experiment, a Value Forcing return-distribution toy, a FlexGlue covisibility-vs-doppelganger CPU experiment, a world2vec continuous-time latent dynamics toy, a Platonic JEPA alignment toy, a MoRE reused-experts char-LM toy, a looped-transformer addition toy, a NanoDreamer MinAtar world-model toy, an auditable SAE text detector, a binary discrete diffusion Sudoku toy, a syndrome-mitigation QEC experiment, a correction-training 2D toy, LoMa matching, chest X-ray bone suppression, active borylation, EmbeddingGemma 2, PixelUMM, JEPA-Anything, and llama.cpp Decision Models.">
+  <meta name="description" content="A monorepo of small, honest kits and UIs for new AI models and runtimes: a frozen video-DiT point-track readout on CPU, a CodecMem warp-tubelet memory toy on CPU, a WorldReforge failure-physics grasp toy on CPU, a PhysCaP mass and stiffness probe on CPU, an Attention Latent Feedback toy, an RL rollout-replay toy, a JEPA content–geometry latent-map toy, a lattice-surgery logical-teleportation experiment, an Energy-Based Reasoner test-time descent experiment, a Willow stability timelike-error toy, a stable-envs state-replay disk and lossless-render experiment, a Déjà View loop-count compute/quality-dial experiment, a RaCo vs ALIKED rotation-repeatability experiment, an e-means vs FAISS k-means CPU experiment, a QMapAnything token-quantization toy, a MuJoCo 4.0 speculative-contacts tunneling experiment, a Value Forcing return-distribution toy, a FlexGlue covisibility-vs-doppelganger CPU experiment, a world2vec continuous-time latent dynamics toy, a Platonic JEPA alignment toy, a MoRE reused-experts char-LM toy, a looped-transformer addition toy, a NanoDreamer MinAtar world-model toy, an auditable SAE text detector, a binary discrete diffusion Sudoku toy, a syndrome-mitigation QEC experiment, a correction-training 2D toy, LoMa matching, chest X-ray bone suppression, active borylation, EmbeddingGemma 2, PixelUMM, JEPA-Anything, and llama.cpp Decision Models.">
   <meta property="og:title" content="Tech Demos">
   <meta property="og:description" content="Small, honest kits and UIs for new AI models and runtimes, by Gyanateet Dutta (@Ryukijano).">
   <meta property="og:image" content="https://ryukijano.github.io/tech-demos/assets/decision-models-ui.png">
@@ -21,7 +21,7 @@
       <p class="subtitle">Small, honest kits and UIs for new AI models and runtimes, kept in one monorepo with one folder per demo.</p>
       <div class="hero-actions">
         <a class="btn primary" href="https://github.com/Ryukijano/tech-demos">View the repo on GitHub</a>
-        <a class="btn" href="#demos">Browse the 33 demos</a>
+        <a class="btn" href="#demos">Browse the 34 demos</a>
       </div>
       <p class="byline">By <a href="https://github.com/Ryukijano">Gyanateet Dutta</a> · <a href="https://github.com/Ryukijano">@Ryukijano</a></p>
     </div>
@@ -31,6 +31,35 @@
     <p class="note">These demos run on your own machine. This page shows recordings and status; follow each README to run them.</p>
 
     <section class="grid">
+
+      <!-- 0. Frozen DiT tracks (CPU readout, MIT vendor) -->
+      <article class="card">
+        <div class="media">
+          <video src="assets/frozen-dit-tracks.mp4" poster="assets/frozen-dit-tracks.png" muted controls playsinline preload="metadata" aria-label="Six coloured disks, the 5 by 5 readout tracks, and argmax tracks that step between token centres"></video>
+        </div>
+        <div class="body">
+          <div class="badges">
+            <span class="badge green">CPU · point tracks · MIT readout</span>
+            <span class="badge green">Hypothesis: PASS</span>
+            <span class="badge muted">δ^x_avg · local mean · no DiT weights</span>
+          </div>
+          <h2>Frozen DiT tracks</h2>
+          <p>Readout from Scharr &amp; Favaro, <a href="https://arxiv.org/abs/2612.05472">arXiv:2612.05472</a>. The MIT tracker is vendored. It weights attention heads, samples the source row bilinearly, and decodes a 5×5 local mean. Features here are a CPU colour stand-in, not CogVideoX. β and the visibility rule were chosen on 20 labelled synthetic clips. Seeds 0/1/2.</p>
+          <ul class="facts">
+            <li>PASS: δ^x_avg 78.77 ± 7.59 (bar 60). Average Jaccard 72.93 ± 8.13 (bar 40). Argmax on the same features is 38.30. Rounding to token centres drops δ by 39.48</li>
+            <li>The 20 clips chose β = 4 and a three-frame median score above 0.25. That choice was frozen before seeds 0/1/2. It is not the paper's CogVideoX setting (β = 2, combo 0.16 / 1.0)</li>
+            <li>Breaks when the pool cannot see between token centres (δ 2.0) and when two disks share a colour (δ 9.6). Table 1's 45.21 AJ on DAVIS was not re-run. No DiT weights were downloaded</li>
+          </ul>
+          <pre><code>cd apps/frozen-dit-tracks
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+./run_all.sh</code></pre>
+          <div class="links">
+            <a href="https://github.com/Ryukijano/tech-demos/tree/main/apps/frozen-dit-tracks">App folder</a>
+            <a href="https://github.com/Ryukijano/tech-demos/blob/main/apps/frozen-dit-tracks/README.md">README</a>
+          </div>
+        </div>
+      </article>
 
       <!-- 0. CodecMem warp tubelets (CPU, clean-room) -->
       <article class="card">

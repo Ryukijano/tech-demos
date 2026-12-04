@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import yaml
 
 from frozen_dit_tracks.backbones import STRIDE, build_backbone
 from frozen_dit_tracks.tracker import Settings, _localize, anchor_chunks, head_weights, per_head_maps, track
@@ -14,8 +15,9 @@ from frozen_dit_tracks.visibility import median3, search_grid, visible_mask
 
 from metrics import score_video, snap_token_centres
 from readout import score_tracks, track_spec
+from run_experiment import _eval_clips, _selection_clips
 from standin import COLOR_SCALE, HEAD1_SCALE, NOISE_STD, POOL_SIGMA
-from synth import make_clip
+from synth import clip_fingerprint, make_clip
 
 APP = Path(__file__).resolve().parents[1]
 VENDOR = APP / "vendor" / "frozen_dit_tracks"
@@ -188,6 +190,31 @@ def test_seed99_motion_is_not_the_bar() -> None:
     _check(scored["delta"] > 50.0, str(scored))
 
 
+def test_selection_clips_are_not_the_eval_clips() -> None:
+    """Seeds 0 and 100 used to share a path because the phase was seed % 5."""
+    cfg = yaml.safe_load((APP / "experiments" / "exp1_cpu_readout" / "config.yaml").read_text(encoding="utf-8"))
+    selection = _selection_clips(cfg)
+    evaluation = _eval_clips(cfg)
+    known = {clip_fingerprint(clip) for clip in selection}
+    repeated = [str(clip["name"]) for clip in evaluation if clip_fingerprint(clip) in known]
+    _check(repeated == [], f"eval repeats selection: {repeated}")
+    early = make_clip(0, "translate")
+    later = make_clip(100, "translate")
+    _check(not np.allclose(early["tracks"], later["tracks"]), "seed 0 still matches seed 100")
+
+
+def test_negative_seed_and_pinned_generator() -> None:
+    clip = make_clip(-3, "translate")
+    again = make_clip(-3, "translate")
+    _check(clip["tracks"].shape == (6, 16, 2), str(clip["tracks"].shape))
+    _check(np.allclose(clip["tracks"], again["tracks"]), "negative seed is not stable")
+    locked = make_clip(0, "translate")
+    _check(
+        clip_fingerprint(locked) == "ef9203e92cbc0d7f337770d3d8f82788ba411615592de3c2bce707f54ca82bbb",
+        "PCG64 stream moved; the scored clips would no longer match this generator",
+    )
+
+
 def test_clip_is_deterministic() -> None:
     a = make_clip(4, "bounce")
     b = make_clip(4, "bounce")
@@ -207,6 +234,8 @@ def main() -> None:
     test_upstream_toy_backbone()
     test_offcentre_local_mean_beats_argmax()
     test_seed99_motion_is_not_the_bar()
+    test_selection_clips_are_not_the_eval_clips()
+    test_negative_seed_and_pinned_generator()
     test_clip_is_deterministic()
     print("tests ok")
 

@@ -1,0 +1,149 @@
+# Fixed BEFORE seeds 0/1/2. Do not edit thresholds after those seeds run.
+# A unit test (hand-built midpoint, and seed 99) checks that the vendored
+# decoder recovers a point between token centres and that a static toy
+# backbone stays within half a token. It does not set a threshold.
+exp_id: exp1_cpu_readout
+hypothesis: >
+  On 256x256 synthetic clips with known tracks, seeds 0/1/2 and three
+  motions, the unmodified Frozen-DiT readout (bidirectional softmax,
+  confidence-weighted heads, bilinear source sampling, 5x5 local mean)
+  run on a CPU colour stand-in reaches delta^x_avg at least 60 and
+  average Jaccard at least 40. The same features with a 1x1 window
+  (argmax) trail by at least 12 points of delta. Rounding the 5x5
+  predictions to token centres drops delta by at least 8 points. A
+  static copy of the query trails by at least 25 points. Beta and the
+  visibility rule are chosen on 20 other labelled clips from the same
+  generator and then frozen. This is not a video DiT and not TAP-Vid.
+upstream:
+  paper: https://arxiv.org/abs/2612.05472
+  html: https://arxiv.org/html/2612.05472
+  code: https://github.com/luca-scharr/frozen-dit-tracks
+  page: https://luca-scharr.github.io/frozen-dit-tracks/
+  licence: MIT
+  tree: 5583b8f58e7510e53ea57db295cc0ac8e32a39f6
+  quoted:
+    table1_cogvideox_2b_davis: [45.21, 61.27, 76.14]
+    table1_cogvideox_2b_kinetics: [44.00, 59.53, 79.08]
+    table1_cogvideox_2b_rgb_stacking_aj: 54.21
+    table1_wan_1_3b_davis: [43.64, 57.42, 79.22]
+    table1_wan_1_3b_kinetics: [38.98, 53.10, 79.55]
+    table1_cosmos_2b_davis: [39.73, 54.83, 74.64]
+    table1_cosmos_2b_kinetics: [39.63, 54.70, 77.58]
+    table1_cosmos_2b_704_davis: [39.93, 56.37, 70.52]
+    table1_cotracker3_davis: [64.45, 77.13, 90.90]
+    table1_cotracker3_kinetics: [54.35, 65.99, 89.43]
+    table1_tapnext_davis: [64.48, 77.29, 91.71]
+    table1_tapnext_kinetics: [54.94, 65.23, 90.06]
+    table2_heft_cog_davis: [32.11, 47.44, 77.99]
+    table2_cog_minus_heft_aj: "+13.10 [+9.28, +17.29]"
+    table2_heft_wan_davis: [34.33, 48.94, 79.04]
+    table2_wan_minus_heft_aj: "+9.31 [+6.91, +11.70]"
+    table2_heft_cosmos_davis: [41.47, 58.07, 79.19]
+    table2_cosmos_minus_heft_aj: "-1.54 [-4.81, +1.82]"
+    table2_difftrack_readout_davis: [33.46, 45.04, 74.14]
+    kinetics_cog_minus_heft_aj: "+18.62 [+18.06, +19.20]"
+    kinetics_wan_minus_heft_aj: "+12.77 [+12.29, +13.23]"
+    table3_local_minus_argmax_davis_delta: "+13.56 [+11.31, +15.95]"
+    table3_rounding_removes_davis_delta: "12.42 [10.20, 14.78]"
+    table3_residual_after_rounding: "+1.15 [+0.71, +1.62]"
+    table3_bilinear_interaction_davis: "+9.82 [+7.84, +12.06]"
+    table3_wan_local_decoding_delta: "+11.18 [+9.40, +13.00]"
+    table4_uniform_davis: [42.96, 58.37]
+    table4_peak_davis: [45.21, 61.27]
+    table4_peak_minus_uniform_delta: "+2.90 [+2.24, +3.59]"
+    table5_cog_5b_aj: 39.06
+    table5_wan_14b_aj: 42.33
+    table5_cosmos_14b_aj: 41.67
+    table5_cog_delta_aj: "-6.15 [-8.17, -4.40]"
+    paper_seconds_h100: 18.77
+    repo_readme_seconds_and_gb: "19 s average, peak 7 GB, one H100 NVL"
+    settings_cog: "block 17, t 19, beta 2, combo (0.16, 1.0)"
+    settings_wan: "block 18, t 129, beta 2, cycle 1.5"
+    settings_cosmos: "block 26, t 308, beta 1, combo (0.08, 1.75)"
+    kubric_clips: "movi_e_val_00000 to movi_e_val_00019, 5120 queries"
+geometry:
+  height: 256
+  width: 256
+  frames: 16
+  points: 6
+  stride: 16
+standin:
+  # Fixed in advance. Not chosen on the 20 clips and not chosen on seeds 0/1/2.
+  color_scale: 800.0
+  pool_sigma: 8.0
+  noise_std: 0.15
+  head1_scale: 0.25
+  paint_radius: 7.0
+selection:
+  seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119]
+  kinds: [translate, bounce, occlude]
+  betas: [0.0, 1.0, 2.0, 4.0]
+  # Position accuracy with visibility forced on, then visibility by average
+  # Jaccard on the paper's search grids. Tie on beta: smaller beta. Tie on
+  # visibility: higher AJ, then combo, then always, then the rule name, then
+  # the smaller threshold sum.
+  position_visibility: always
+eval:
+  seeds: [0, 1, 2]
+  kinds: [translate, bounce, occlude]
+  window: 5
+  argmax_window: 1
+thresholds:
+  # PASS requires every primary row on the mean of the 9 eval clips.
+  # Numbers come from the 16 px token: argmax sits on a centre, so a point
+  # a few pixels off that centre fails the 1/2/4 px taps, while a local mean
+  # that lands between centres can clear them. They are not the paper's
+  # 45.21 AJ or 61.27 delta.
+  delta_avg_min: 60.0
+  delta_gap_vs_argmax: 12.0
+  delta_drop_when_rounded: 8.0
+  aj_min: 40.0
+  delta_gap_vs_static: 25.0
+  partial:
+    delta_avg_min: 45.0
+    delta_gap_vs_argmax: 5.0
+    delta_drop_when_rounded: 4.0
+    aj_min: 25.0
+    delta_gap_vs_static: 10.0
+status_rule: >
+  PASS if every primary threshold holds on the unweighted mean of the 9
+  eval clips (3 seeds x 3 motions). PARTIAL if the primary set misses but
+  delta is at least 45, the argmax gap is at least 5, the rounding drop is
+  at least 4, AJ is at least 25, and the static gap is at least 10. FAIL
+  otherwise. The 20 selection clips and the breakpoints are not in the
+  status. Metrics are TAP-Vid first mode on a 0-100 scale. Visibility for
+  the argmax and rounded rows is the readout's mask, so those rows change
+  position only.
+metric: delta_avg
+metric_note: >
+  delta^x_avg is the mean of the fractions of ground-truth-visible points
+  within 1, 2, 4, 8 and 16 pixels, evaluated strictly after the first
+  visible frame, in the 256x256 frame. Average Jaccard uses the same taps.
+breakpoints:
+  # Seed 0, not in the status. Defaults: translate, 16 frames, 6 points,
+  # the stand-in constants above, unless a field overrides them.
+  - id: tiny_pool
+    radius: 1.5
+    pool_sigma: 0.0
+  - id: duplicate_color
+    duplicate_color: true
+  - id: pixel_noise
+    noise: 40.0
+  - id: long_occlusion
+    kind: occlude
+    occlude_span: [2, 14]
+  - id: static
+    speed_scale: 0.0
+  - id: fast
+    speed_scale: 4.0
+  - id: corner
+    n_points: 1
+    starts: [[12.0, 12.0]]
+    velocity: [[2.5, 1.5]]
+  - id: long_clip
+    frames: 49
+  - id: half_pixel
+    velocity: [[0.5, 0.0], [0.5, 0.0], [0.5, 0.0], [0.5, 0.0], [0.5, 0.0], [0.5, 0.0]]
+  - id: late_anchor
+    kind: occlude
+    occlude_span: [0, 8]

@@ -1,0 +1,25 @@
+frozen-dit-tracks — NOTICE
+
+The readout in vendor/frozen_dit_tracks/tracker.py and visibility.py is
+taken unmodified from:
+
+  Reading Point Tracks from Frozen Video Diffusion Transformers
+  Luca Scharr and Paolo Favaro, University of Bern
+  Paper: https://arxiv.org/abs/2612.05472
+  HTML:  https://arxiv.org/html/2612.05472
+  Code:  https://github.com/luca-scharr/frozen-dit-tracks
+  Page:  https://luca-scharr.github.io/frozen-dit-tracks/
+  Licence: MIT (see vendor/frozen_dit_tracks/LICENSE)
+
+Vendored files, hashes, and exclusions are listed in
+vendor/frozen_dit_tracks/VENDORED.md. The upstream backbones module, which
+downloads CogVideoX, Wan2.1 and Cosmos-Predict2, is not included. The Apache-2.0
+TAP-Vid scorer copied into the upstream repo from google-deepmind/tapnet is
+not included. This demo's metric code is a separate implementation of the
+published TAP-Vid definitions (Doersch et al., 2022).
+
+The experiment does not run a video diffusion transformer, does not download
+weights, and does not repeat the paper's DAVIS, Kinetics or RGB-Stacking
+numbers. A GPU run of the real models needs Gyanateet's approval.
+
+No warranty. Research / demo use.

@@ -120,6 +120,12 @@ def _video(gt: np.ndarray, recon: np.ndarray, uniform: np.ndarray, boxes: list[l
             tile = tile.resize((width * scale, height * scale), Image.Resampling.NEAREST)
             sheet.paste(tile, (i * width * scale, header))
         sheet.save(frame_dir / f"frame_{t:03d}.png")
+    if shutil.which("ffmpeg") is None:
+        note = ART / "media_backend.txt"
+        note.write_text("ffmpeg was not found. The PNG still was written. The MP4 and GIF were not.\n")
+        shutil.rmtree(frame_dir)
+        print("ffmpeg not found; skipped MP4 and GIF")
+        return
     dest = ART / "codecmem-warp-tubelets.mp4"
     subprocess.run(
         [

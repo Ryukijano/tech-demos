@@ -240,11 +240,12 @@ def _plot(raw: dict[str, Any], seed_rows: list[dict[str, float]]) -> None:
 def main() -> None:
     raw = json.loads((EXP / "raw.json").read_text())
     cfg = yaml.safe_load((EXP / "config.yaml").read_text())
+    thresholds = raw.get("thresholds") or cfg["thresholds"]
     seed_rows = [_seed_metrics(seed["clips"]) for seed in raw["seeds"]]
     summary = {}
     for key in seed_rows[0]:
         summary[key] = _mean_std([row[key] for row in seed_rows])
-    decision = _decide({key: summary[key][0] for key in summary}, cfg["thresholds"])
+    decision = _decide({key: summary[key][0] for key in summary}, thresholds)
     status = {
         "status": decision["status"],
         "checks": decision["checks"],

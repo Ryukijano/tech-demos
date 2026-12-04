@@ -175,6 +175,8 @@ def select_tubelets(
         quality = _psnr_from_sse(sse, box_g.size, psnr_cap)
         if quality >= gamma_db:
             return -np.inf
+        # Eq. 3: whole-box error minus the upsampled thumbnail. Block-wise paste
+        # can only remove more, so this score is the paper's lower bound.
         return sse - sse_tube[i]
 
     for i in range(len(cands)):
@@ -198,6 +200,7 @@ def select_tubelets(
         for j, other in enumerate(cands):
             if taken[j] or not _overlaps(cands[i], other):
                 continue
+            # Only boxes that share pixels with the paste can change.
             scores[j] = rescore(j)
     return chosen, recon, thumbs
 

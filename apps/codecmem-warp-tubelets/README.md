@@ -14,7 +14,7 @@ On the long-context benchmark, CodecMem's inference cost is **0.32 PFLOPs** per 
 
 ## Hypothesis (pre-registered)
 
-On 64×64 scrolling grayscale-noise clips with a bouncing 5×5 sprite (49 frames, window of 4), seeds 0/1/2, three motions (horizontal, vertical, diagonal):
+On 64×64 scrolling grayscale-noise clips with a bouncing 5×5 red sprite (49 frames, window of 4), seeds 0/1/2, three motions (horizontal, vertical, diagonal). The diagonal clip also carries a blue sprite. The probe reads only the red one:
 
 1. Codec reconstruction PSNR, capped at 99 dB, is at least **28 dB**.
 2. Tokens (the sink frame as 8×8 patches, plus one token per tubelet) are at most **0.20** of dense patches.
@@ -42,14 +42,14 @@ pip install -r requirements.txt
 ./run_all.sh
 ```
 
-`./run_all.sh` runs the unit checks, seeds 0/1/2, the breakpoints, the figure, and the MP4. No GPU.
+`ffmpeg` is required for the MP4 and the GIF. Without it the script still writes the PNG and does not abort. `./run_all.sh` runs the unit checks, seeds 0/1/2, the breakpoints, the figure, and the video. No GPU.
 
 The Wan2.1 ladder is not run. `notebooks/codecmem_wan_colab.ipynb` refuses to download weights. That job needs NVIDIA GPUs of the class in Section 5.1 (16 GB300s for the 1.3B causal fine-tune; Table 4's 126 fps is one H100). A budget for it needs Gyanateet's approval.
 
 After the run, from this directory:
 
 ```bash
-python3 -m http.server 43134
+python3 -m http.server --bind 127.0.0.1 43134
 ```
 
 Then open `http://127.0.0.1:43134/viewer/`.

@@ -42,6 +42,7 @@ def main_spec(kind: Kind, frames: int, height: int, width: int, sprite_size: int
     if kind == "scroll_v":
         return Spec(kind, frames, height, width, (1, 0), (0, -1), sprite_size=sprite_size)
     if kind == "scroll_diag":
+        # A second blue sprite shares this clip. The probe tracks only the red one.
         return Spec(
             kind,
             frames,

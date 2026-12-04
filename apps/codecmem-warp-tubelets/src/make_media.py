@@ -113,7 +113,8 @@ def _video(gt: np.ndarray, recon: np.ndarray, uniform: np.ndarray, boxes: list[l
         )
         sheet = Image.new("RGB", (canvas_w, canvas_h), (12, 16, 20))
         draw = ImageDraw.Draw(sheet)
-        draw.text((8, 6), "GT     codec     uniform subsample     tubelets", fill=(240, 240, 240), font=font)
+        for i, label in enumerate(("GT", "codec", "uniform", "tubelets")):
+            draw.text((i * width * scale + 8, 6), label, fill=(240, 240, 240), font=font)
         for i, image in enumerate(strips):
             tile = Image.fromarray((np.clip(image, 0, 1) * 255).astype(np.uint8), mode="RGB")
             tile = tile.resize((width * scale, height * scale), Image.Resampling.NEAREST)

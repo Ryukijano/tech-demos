@@ -181,25 +181,35 @@ def _plot(raw: dict[str, Any], seed_rows: list[dict[str, float]]) -> None:
         )
     op_x = [row["ratio"] for row in seed_rows]
     op_y = [row["codec_psnr"] for row in seed_rows]
+    star_x = float(np.mean(op_x))
+    star_y = float(np.mean(op_y))
     ax.errorbar(
-        [float(np.mean(op_x))],
-        [float(np.mean(op_y))],
+        [star_x],
+        [star_y],
         xerr=[float(np.std(op_x, ddof=1))],
         yerr=[float(np.std(op_y, ddof=1))],
         fmt="*",
-        color=COLORS["codec"],
-        markersize=12,
-        markeredgecolor="black",
-        markeredgewidth=0.4,
+        color="#111111",
+        markersize=14,
+        markeredgecolor=COLORS["codec"],
+        markeredgewidth=0.8,
         capsize=2,
         label="codec, γ = 28 dB",
-        zorder=5,
+        zorder=6,
+    )
+    ax.annotate(
+        "γ = 28 dB",
+        xy=(star_x, star_y),
+        xytext=(star_x - 0.018, star_y + 12),
+        fontsize=8,
+        fontweight="bold",
+        arrowprops={"arrowstyle": "->", "linewidth": 0.6},
     )
     ax.axhline(28.0, color="#666666", linestyle="--", linewidth=0.8, label="28 dB bar")
     ax.set_xlabel("Tokens / dense tokens")
     ax.set_ylabel("Reconstruction PSNR (dB)")
     ax.set_title("Equal-budget rate curve")
-    _bold_legend(ax, fontsize=7, frameon=False, loc="lower right")
+    _bold_legend(ax, fontsize=7, frameon=False, loc="upper left")
     ax.set_ylim(0, 105)
     ax.grid(True, linewidth=0.4, alpha=0.5)
 
@@ -277,6 +287,15 @@ def main() -> None:
     for check in decision["checks"]:
         flag = "met" if check["met"] else "miss"
         lines.append(f"- {check['name']}: {check['value']:.4f} vs {check['bar']:.4f} ({flag})")
+    lines += ["", "## Per clip", "", "| Seed | Kind | Codec PSNR | Uniform | No warp | Codec RMSE | Uniform RMSE | No-warp RMSE |", "|---:|---|---:|---:|---:|---:|---:|---:|"]
+    for seed in raw["seeds"]:
+        for clip in seed["clips"]:
+            lines.append(
+                f"| {seed['seed']} | {clip['kind']} | {clip['codec']['psnr']:.2f} | "
+                f"{clip['uniform']['psnr']:.2f} | {clip['nowarp']['psnr']:.2f} | "
+                f"{clip['codec']['probe_rmse']:.2f} | {clip['uniform']['probe_rmse']:.2f} | "
+                f"{clip['nowarp']['probe_rmse']:.2f} |"
+            )
     lines.append("")
     (EXP / "results.md").write_text("\n".join(lines))
 

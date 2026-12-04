@@ -1,0 +1,89 @@
+# Fixed BEFORE seeds 0/1/2. Do not edit thresholds after those seeds run.
+# A unit-test design probe (seed 99, 17-frame scroll, identical-frame clip,
+# empty-memory centroid) checks flow sign and that the probe cannot see a
+# sprite that was never stored. It does not set a threshold.
+exp_id: exp1_cpu_tubelets
+hypothesis: >
+  On synthetic scrolling grayscale-noise videos with a bouncing sprite, a
+  closed-loop warp-then-tubelet codec keeps reconstruction PSNR at or above
+  28 dB, stores at most 20% of the dense patch tokens, beats equal-budget
+  uniform subsampling by at least 2 dB and an equal-budget no-warp residual
+  codec by at least 1 dB, and a sprite-position read from the stored
+  thumbnails alone stays within 4 px RMSE and does not exceed the uniform
+  readout. Dense storage is the upper bound. This is not Wan, not DIS, and
+  not a trained video model.
+upstream:
+  paper: https://arxiv.org/abs/2612.04174
+  html: https://arxiv.org/html/2612.04174
+  project: https://research.nvidia.com/labs/amri/projects/codecmem
+  code: >
+    No CodecMem repository is linked from the paper or the project page.
+    The paper says the codec was implemented in CUDA and that baselines were
+    ported into NVIDIA FastGen (Apache-2.0, https://github.com/NVlabs/FastGen).
+    FastGen is not a CodecMem release and is not vendored. This directory is
+    a clean-room CPU reading of Section 4.1 and Supplement A.
+  bookmarks:
+    - https://x.com/liyuan_zz/status/2128526423971233955
+    - https://x.com/_akhaliq/status/2128584209233228259
+  bookmark_note: Neither X post was fetched. Claims were checked on the paper HTML and the project page.
+  quoted:
+    abstract_fps: "100+ fps (not re-measured)"
+    table4_fps_h100: 126
+    table4_psnr: 25.45
+    table4_motion_residual_psnr: 22.53
+    infer_pflops_codec: 0.32
+    infer_pflops_dense: 5.73
+    infer_ratio: "5.73/0.32 ≈ 18×"
+    tracking_extrap_codec: 90.8
+    tracking_extrap_dense: 85.2
+    tracking_indist_codec: 99.5
+    retrieval_fg_psnr: 21.15
+    spatial_psnr: 19.97
+    avg_rank: 1.5
+    cache_gb: 5.2
+    robomme_success: 71.3
+    vbench_total: 84.43
+    quality_gate_db_wam: 28
+    project_fps_1024: "118 fps at 1024×576"
+    project_fps_640: "126 fps at 640×544"
+geometry:
+  height: 64
+  width: 64
+  frames: 49
+  window: 4
+  tile: 8
+  scales: [8, 16, 32]
+  thumb: 8
+  flow_radius: 8
+  flow_mae_gain: 0.00039215686274509803  # 0.1/255, Supplement A
+  gamma_db: 28.0
+  k_fraction_of_dense_window: 0.125
+  psnr_cap_db: 99.0
+  sprite_size: 5
+  probe_color_tol: 0.35
+  probe_min_pixels: 3
+  probe_miss_px: 32.0
+  eval_last_frames: 16
+  sweep_k: [0, 1, 2, 4, 8, 16, 32]
+seeds: [0, 1, 2]
+kinds: [scroll_h, scroll_v, scroll_diag]
+thresholds:
+  # PASS requires every primary row. Numbers were chosen from the paper's
+  # 28 dB WAM quality gate and its 12.5% window budget, before seeds 0/1/2.
+  psnr_min_db: 28.0
+  token_ratio_max: 0.20
+  psnr_margin_vs_uniform_db: 2.0
+  psnr_margin_vs_nowarp_db: 1.0
+  probe_rmse_max_px: 4.0
+  dense_probe_rmse_max_px: 1.5
+  partial:
+    psnr_min_db: 24.0
+    token_ratio_max: 0.35
+    probe_rmse_slack_vs_uniform_px: 1.0
+status_rule: >
+  PASS if every primary threshold holds on the seed mean. PARTIAL if the
+  primary set misses but codec PSNR is at least 24 dB, the token ratio is
+  at most 0.35, codec probe RMSE is at most uniform RMSE plus 1 px, and
+  codec PSNR is at least the no-warp PSNR. FAIL otherwise. Breakpoints are
+  not in the status. PSNR is capped at 99 dB so an exact match has a finite
+  mean. Dense PSNR is that cap.

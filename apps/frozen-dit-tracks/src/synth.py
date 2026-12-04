@@ -75,10 +75,21 @@ def _separate(x: np.ndarray, y: np.ndarray, rng: np.random.Generator) -> tuple[n
     return x, y
 
 
+def _generator(mixed: int) -> np.random.Generator:
+    """PCG64, pinned. A negative mix is folded into range so the constructor accepts it.
+
+    Positive mixes are passed through unchanged. That is the stream the scored
+    clips were drawn from, which matches ``default_rng`` on this NumPy.
+    """
+    if mixed < 0:
+        mixed %= 2**63
+    return np.random.Generator(np.random.PCG64(mixed))
+
+
 def _drawn_state(
     seed: int, kind: str, n_points: int, speed_scale: float
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    rng = np.random.default_rng(int(seed) * 1_000_003 + _KIND_SALT[kind])
+    rng = _generator(int(seed) * 1_000_003 + _KIND_SALT[kind])
     x = _off_centre(rng.uniform(28.0, 220.0, size=n_points))
     y = _off_centre(rng.uniform(28.0, 220.0, size=n_points))
     x, y = _separate(x, y, rng)
@@ -161,7 +172,7 @@ def paint(
             canvas += np.exp(-d2 * inv)[..., None] * colors[i]
         video[frame] = canvas
     if noise > 0:
-        rng = np.random.default_rng(seed + 9973)
+        rng = _generator(int(seed) + 9973)
         video += rng.normal(0.0, noise, size=video.shape).astype(np.float32)
     return np.clip(video, 0, 255).astype(np.uint8)
 

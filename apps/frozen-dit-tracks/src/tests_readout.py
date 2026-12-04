@@ -203,6 +203,18 @@ def test_selection_clips_are_not_the_eval_clips() -> None:
     _check(not np.allclose(early["tracks"], later["tracks"]), "seed 0 still matches seed 100")
 
 
+def test_negative_seed_and_pinned_generator() -> None:
+    clip = make_clip(-3, "translate")
+    again = make_clip(-3, "translate")
+    _check(clip["tracks"].shape == (6, 16, 2), str(clip["tracks"].shape))
+    _check(np.allclose(clip["tracks"], again["tracks"]), "negative seed is not stable")
+    locked = make_clip(0, "translate")
+    _check(
+        clip_fingerprint(locked) == "ef9203e92cbc0d7f337770d3d8f82788ba411615592de3c2bce707f54ca82bbb",
+        "PCG64 stream moved; the scored clips would no longer match this generator",
+    )
+
+
 def test_clip_is_deterministic() -> None:
     a = make_clip(4, "bounce")
     b = make_clip(4, "bounce")
@@ -223,6 +235,7 @@ def main() -> None:
     test_offcentre_local_mean_beats_argmax()
     test_seed99_motion_is_not_the_bar()
     test_selection_clips_are_not_the_eval_clips()
+    test_negative_seed_and_pinned_generator()
     test_clip_is_deterministic()
     print("tests ok")
 

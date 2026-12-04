@@ -82,12 +82,14 @@ def upsample(thumb: np.ndarray, size: int) -> np.ndarray:
     xs = (np.arange(size, dtype=np.float32) + 0.5) * (tw / size) - 0.5
     y0 = np.floor(ys).astype(np.int32)
     x0 = np.floor(xs).astype(np.int32)
-    wy = np.clip(ys - y0, 0.0, 1.0).astype(np.float32)
-    wx = np.clip(xs - x0, 0.0, 1.0).astype(np.float32)
+    wy = (ys - y0).astype(np.float32)
+    wx = (xs - x0).astype(np.float32)
+    y1 = y0 + 1
+    x1 = x0 + 1
     y0 = np.clip(y0, 0, th - 1)
     x0 = np.clip(x0, 0, tw - 1)
-    y1 = np.clip(y0 + 1, 0, th - 1)
-    x1 = np.clip(x0 + 1, 0, tw - 1)
+    y1 = np.clip(y1, 0, th - 1)
+    x1 = np.clip(x1, 0, tw - 1)
     out = np.empty((n, size, size, channels), dtype=np.float32)
     wy_b = wy[:, None]
     wx_b = wx[None, :]

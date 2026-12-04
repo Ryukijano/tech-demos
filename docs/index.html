@@ -46,7 +46,7 @@
           <h2>CodecMem warp tubelets</h2>
           <p>Clean-room codec from Zhu, Liu, Berner, Sun, Shen, Huang, Li, Mazumdar, Karp, Liu, Turki, Wetzstein, Armeni, De Mello &amp; Trevithick, <a href="https://arxiv.org/abs/2612.04174">arXiv:2612.04174</a> (found via <a href="https://x.com/liyuan_zz/status/2128526423971233955">@liyuan_zz</a> and <a href="https://x.com/_akhaliq/status/2128584209233228259">@_akhaliq</a>; the posts were not fetched). A 64×64 clip is predicted by warping the codec’s own previous frame. Extra multi-scale tubelets are stored only where the warp is still wrong. No CodecMem code was released. Seeds 0/1/2.</p>
           <ul class="facts">
-            <li>PASS: codec PSNR 67.68 ± 15.84 dB (bar 28). Every clip is between 45.0 dB and the 99 dB cap. Tokens are 7.7% of dense patches (bar 20%). Uniform at the same budget is 8.87 dB; no-warp is 11.92 dB</li>
+            <li>PASS: codec PSNR 67.68 ± 15.84 dB (bar 28). Every clip is between 45.0 dB and the 99 dB cap. Tokens are 7.7% of dense patches (bar 20%). Uniform at the same budget is 8.87 dB; no-warp is 11.94 dB</li>
             <li>Sprite position read from the stored thumbnails only: codec RMSE 0.02 px, uniform 21.14 ± 3.31 px (bar: codec ≤ 4 px and not worse than uniform). The flow is not a stored token</li>
             <li>Breaks below: a scene cut falls to 27.0 dB, and noise of σ = 0.08 falls to 22.6 dB. 12 px motion stays at 44.6 dB. Measured encode rate is 119 fps on this 64×64 CPU toy. The paper’s 126 fps is an H100 figure and was not re-run</li>
           </ul>

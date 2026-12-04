@@ -63,22 +63,22 @@ Threshold commit, before seeds 0/1/2: `32e577167290675213586fd31700ae57100cdc4c`
 | Codec PSNR | ≥ 28 dB | **met** (67.68 ± 15.84) |
 | Token ratio | ≤ 0.20 | **met** (0.077 ± 0.001) |
 | Codec − uniform | ≥ 2 dB | **met** (58.81) |
-| Codec − no warp | ≥ 1 dB | **met** (55.76) |
+| Codec − no warp | ≥ 1 dB | **met** (55.74) |
 | Sprite RMSE from thumbnails | ≤ 4 px | **met** (0.02 ± 0.02) |
 | Codec RMSE ≤ uniform RMSE | strict | **met** (0.02 vs 21.14 ± 3.31) |
 | Dense readout RMSE | ≤ 1.5 px | **met** (0.02 ± 0.03) |
 
-Every one of the nine clips is between 44.99 dB and the 99 dB cap. The ±15.84 dB is that mix: four clips sit on the cap and five sit between 45 and 56 dB. 50 dB is a mean squared error of 10⁻⁵, which is why the ×8 error image is black. Uniform subsampling at the same token count is 8.87 ± 0.05 dB. The no-warp residual codec is 11.92 ± 0.02 dB. Encode rate on this CPU, 64×64, is **118.6 ± 1.2 frames/s**. That is a measured number for this toy. It is not the paper's 126 fps on an H100.
+Every one of the nine clips is between 44.99 dB and the 99 dB cap. The ±15.84 dB is that mix: four clips sit on the cap and five sit between 45 and 56 dB. 50 dB is a mean squared error of 10⁻⁵, which is why the ×8 error image is black. Uniform subsampling at the same token count is 8.87 ± 0.05 dB. The no-warp residual codec is 11.94 ± 0.02 dB. Encode rate on this CPU, 64×64, is **118.9 ± 2.7 frames/s**. That is a measured number for this toy. It is not the paper's 126 fps on an H100. A border clamp in the coarse-thumbnail resize was corrected after the first official run. Codec PSNR, the token ratio, and the sprite readout did not move. The no-warp PSNR moved by 0.02 dB.
 
 ### Per seed (mean of the three motions)
 
 | Seed | Codec PSNR | Uniform | No warp | Ratio | Codec RMSE | Uniform RMSE |
 |---:|---:|---:|---:|---:|---:|---:|
 | 0 | 50.91 | 8.87 | 11.91 | 0.078 | 0.01 | 20.44 |
-| 1 | 69.76 | 8.92 | 11.94 | 0.079 | 0.01 | 18.23 |
-| 2 | 82.38 | 8.83 | 11.91 | 0.076 | 0.05 | 24.75 |
+| 1 | 69.76 | 8.92 | 11.97 | 0.079 | 0.01 | 18.23 |
+| 2 | 82.38 | 8.83 | 11.94 | 0.076 | 0.05 | 24.75 |
 
-No-warp sometimes still finds the sprite, because a red square is a large residual and the greedy picker takes it. Seed 1, vertical scroll, is the miss: no-warp RMSE 16.0 px on that clip, codec 0.03 px. The position read does not use the flow.
+No-warp still finds the sprite. Its probe RMSE is 0.55 ± 0.17 px, because a red square is a large residual and the greedy picker takes it. The reconstruction stays near 12 dB because the scroll is not stored. The position read does not use the flow.
 
 ![plot](experiments/exp1_cpu_tubelets/plot.png)
 
@@ -92,15 +92,15 @@ Seed 0, not in the status. Same 28 dB gate and 12.5% window cap.
 
 | Case | Codec PSNR | Ratio | Codec RMSE | Uniform RMSE | No-warp PSNR |
 |---|---:|---:|---:|---:|---:|
-| Sprite at 6 px/frame | 99.00 | 0.065 | 0.00 | 26.54 | 11.61 |
-| Sprite at 12 px/frame | 44.60 | 0.071 | 0.00 | 26.54 | 11.75 |
-| Gray bar on rows 28–36 | 51.77 | 0.063 | 0.04 | 22.65 | 12.25 |
-| Second sprite appears at frame 24 | 52.42 | 0.065 | 0.04 | 22.65 | 11.59 |
-| Scene cut at frame 24 | 27.04 | 0.083 | 0.00 | 16.05 | 12.07 |
-| Noise σ = 0.08 | 22.61 | 0.143 | 1.00 | 1.35 | 13.56 |
-| Half-pixel sprite motion | 53.83 | 0.063 | 0.35 | 22.66 | 11.58 |
+| Sprite at 6 px/frame | 99.00 | 0.065 | 0.00 | 26.54 | 11.64 |
+| Sprite at 12 px/frame | 44.60 | 0.071 | 0.00 | 26.54 | 11.76 |
+| Gray bar on rows 28–36 | 51.77 | 0.063 | 0.04 | 22.65 | 12.26 |
+| Second sprite appears at frame 24 | 52.42 | 0.065 | 0.04 | 22.65 | 11.62 |
+| Scene cut at frame 24 | 27.00 | 0.084 | 0.00 | 16.05 | 12.11 |
+| Noise σ = 0.08 | 22.61 | 0.143 | 1.00 | 1.35 | 13.59 |
+| Half-pixel sprite motion | 53.83 | 0.063 | 0.35 | 22.66 | 11.60 |
 | Static background | 99.00 | 0.035 | 0.00 | 32.00 | 99.00 |
-| 193 frames | 99.00 | 0.051 | 0.00 | 16.05 | 11.68 |
+| 193 frames | 99.00 | 0.051 | 0.00 | 16.05 | 11.70 |
 
 12 px/frame is outside the ±8 search. PSNR falls from the cap to 44.6 dB and the sprite is still in the thumbnails, so this case does not miss the 28 dB bar. The scene cut does: 27.0 dB. Noise does: 22.6 dB, and the token ratio rises to 0.143. Under that noise the uniform RMSE also falls to 1.35 px, because random patches now contain red-looking pixels. The probe is no longer a clean tracker there. The gray bar does not hide the sprite during the scored frames (33–48): on seed 0 the sprite has already bounced to rows 43–58. The 51.8 dB figure still includes the frames when the bar overwrote the scroll. A static background lets the no-warp codec match 99 dB; the warp is what the scrolling clips need. The 193-frame clip stays at the cap, ratio 0.051, 131 frames/s on this machine.
 

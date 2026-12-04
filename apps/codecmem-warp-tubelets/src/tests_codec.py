@@ -34,6 +34,15 @@ def test_weak_flow_is_zero() -> None:
         raise AssertionError("identical frames should not keep a flow")
 
 
+def test_upsample_clamps_both_neighbors() -> None:
+    thumb = np.zeros((1, 8, 8, 3), dtype=np.float32)
+    thumb[0, 0, 0] = np.asarray([1.0, 0.0, 0.0], dtype=np.float32)
+    up = codec.upsample(thumb, 16)
+    corner = up[0, 0, 0]
+    if not np.allclose(corner, [1.0, 0.0, 0.0]):
+        raise AssertionError(f"border sample {corner} blended in the neighbor")
+
+
 def test_scale8_roundtrip() -> None:
     rng = np.random.default_rng(2)
     box = rng.random((2, 8, 8, 3), dtype=np.float32)
@@ -107,6 +116,7 @@ def test_uniform_count() -> None:
 def main() -> None:
     test_integer_shift_flow()
     test_weak_flow_is_zero()
+    test_upsample_clamps_both_neighbors()
     test_scale8_roundtrip()
     test_static_clip_stores_nothing()
     test_scroll_keeps_psnr_and_sprite()

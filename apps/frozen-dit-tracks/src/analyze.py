@@ -128,8 +128,7 @@ def _plot(rows: list[dict[str, Any]], kinds: list[str], thresholds: dict[str, An
     axes[0].set_ylim(0, 108)
     axes[0].set_xticks(x, kinds)
     axes[0].set_xlabel("Motion")
-    axes[0].set_title(r"Position accuracy")
-    _bold_legend(axes[0], frameon=False, fontsize=8, loc="upper right")
+    axes[0].set_title(r"Position accuracy (bar 60)")
 
     for index, (key, label, color) in enumerate(SERIES[:2]):
         field = "readout_aj" if key == "readout" else "argmax_aj"
@@ -149,9 +148,22 @@ def _plot(rows: list[dict[str, Any]], kinds: list[str], thresholds: dict[str, An
     axes[1].set_ylim(0, 108)
     axes[1].set_xticks(x, kinds)
     axes[1].set_xlabel("Motion")
-    axes[1].set_title("Average Jaccard")
-    _bold_legend(axes[1], frameon=False, fontsize=8, loc="upper right")
-    fig.suptitle("CPU stand-in, TAP-Vid first, seeds 0–2", fontsize=12, fontweight="bold")
+    axes[1].set_title("Average Jaccard (bar 40)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    handles.append(plt.Line2D([0], [0], color="0.15", linestyle="--", linewidth=0.9))
+    labels.append("Pre-registered bar")
+    legend = fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 1.04),
+        ncol=5,
+        frameon=False,
+        fontsize=8,
+    )
+    for text in legend.get_texts():
+        text.set_fontweight("bold")
+    fig.suptitle("CPU stand-in, TAP-Vid first, seeds 0–2", fontsize=12, fontweight="bold", y=1.14)
     fig.tight_layout()
     fig.savefig(EXP / "plot.png", bbox_inches="tight")
     fig.savefig(EXP / "plot.pdf", bbox_inches="tight")

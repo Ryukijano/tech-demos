@@ -1,0 +1,182 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "delta_avg_min",
+      "met": true,
+      "value": 78.76543209876542,
+      "bar": 60.0
+    },
+    {
+      "name": "delta_gap_vs_argmax",
+      "met": true,
+      "value": 40.46913580246911,
+      "bar": 12.0
+    },
+    {
+      "name": "delta_drop_when_rounded",
+      "met": true,
+      "value": 39.48148148148147,
+      "bar": 8.0
+    },
+    {
+      "name": "aj_min",
+      "met": true,
+      "value": 72.92879859832063,
+      "bar": 40.0
+    },
+    {
+      "name": "delta_gap_vs_static",
+      "met": true,
+      "value": 71.23456790123456,
+      "bar": 25.0
+    }
+  ],
+  "summary": {
+    "readout_delta": {
+      "mean": 78.76543209876542,
+      "std": 7.585204173876696
+    },
+    "readout_aj": {
+      "mean": 72.92879859832063,
+      "std": 8.134915137724807
+    },
+    "readout_oa": {
+      "mean": 99.50617283950618,
+      "std": 0.8072035080630899
+    },
+    "argmax_delta": {
+      "mean": 38.296296296296305,
+      "std": 1.9460310986818865
+    },
+    "argmax_aj": {
+      "mean": 33.052776638483806,
+      "std": 2.2975807152748913
+    },
+    "rounded_delta": {
+      "mean": 39.28395061728395,
+      "std": 1.2718596173105754
+    },
+    "static_delta": {
+      "mean": 7.530864197530864,
+      "std": 2.8157284092438264
+    },
+    "seconds": {
+      "mean": 0.10354203900004046,
+      "std": 0.004000893674912248
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "readout_delta": 79.44444444444444,
+      "readout_aj": 72.73134132570323,
+      "readout_oa": 98.51851851851852,
+      "argmax_delta": 36.00000000000001,
+      "argmax_aj": 30.206762529207282,
+      "rounded_delta": 38.333333333333336,
+      "static_delta": 6.2592592592592595,
+      "seconds": 0.10263837966670053
+    },
+    {
+      "seed": 1,
+      "readout_delta": 69.96296296296296,
+      "readout_aj": 64.11721825399562,
+      "readout_oa": 100.0,
+      "argmax_delta": 39.96296296296296,
+      "argmax_aj": 35.22934472030513,
+      "rounded_delta": 39.96296296296296,
+      "static_delta": 10.074074074074074,
+      "seconds": 0.10483445766673564
+    },
+    {
+      "seed": 2,
+      "readout_delta": 86.8888888888889,
+      "readout_aj": 81.93783621526306,
+      "readout_oa": 100.0,
+      "argmax_delta": 38.92592592592593,
+      "argmax_aj": 33.72222266593902,
+      "rounded_delta": 39.55555555555556,
+      "static_delta": 6.2592592592592595,
+      "seconds": 0.1031532796666852
+    }
+  ],
+  "selection": {
+    "beta": 4.0,
+    "visibility": "median3",
+    "threshold": 0.25,
+    "beta_sweep": [
+      {
+        "beta": 0.0,
+        "delta": 70.62777777777777
+      },
+      {
+        "beta": 1.0,
+        "delta": 75.19444444444444
+      },
+      {
+        "beta": 2.0,
+        "delta": 75.86666666666666
+      },
+      {
+        "beta": 4.0,
+        "delta": 76.63333333333333
+      }
+    ],
+    "rules": {
+      "raw": {
+        "aj": 69.47025717730074,
+        "threshold": 0.25
+      },
+      "median3": {
+        "aj": 70.32697766636122,
+        "threshold": 0.25
+      },
+      "cycle": {
+        "aj": 66.56289338374685,
+        "threshold": 0.5
+      },
+      "cycle_median3": {
+        "aj": 66.79211986195992,
+        "threshold": 0.5
+      },
+      "combo": {
+        "aj": 68.98466748813712,
+        "threshold": [
+          0.20000000000000004,
+          1.0
+        ]
+      },
+      "always": {
+        "aj": 63.57294210412211,
+        "threshold": null
+      }
+    },
+    "n_clips": 20,
+    "clips": [
+      "s100_translate",
+      "s101_bounce",
+      "s102_occlude",
+      "s103_translate",
+      "s104_bounce",
+      "s105_occlude",
+      "s106_translate",
+      "s107_bounce",
+      "s108_occlude",
+      "s109_translate",
+      "s110_bounce",
+      "s111_occlude",
+      "s112_translate",
+      "s113_bounce",
+      "s114_occlude",
+      "s115_translate",
+      "s116_bounce",
+      "s117_occlude",
+      "s118_translate",
+      "s119_bounce"
+    ]
+  },
+  "wall_s": 8.315136163000034,
+  "config_sha256": "5b5a707c45401e667cea5da7dac04baf0cb3bbd1ae2b981ce0e6324a3ddc018d",
+  "n_clips": 9
+}

@@ -38,6 +38,7 @@ One monorepo for sticky / bookmark-worthy tech demos. Prefer adding a new `apps/
 | `apps/physcap-mass-stiffness/` | Clean-room PhysCaP lift-torque mass and squeeze-fit stiffness on a MuJoCo arm (arXiv:2608.21031; real-robot PhysX code not released; CPU, PASS) |
 | `apps/worldreforge-failure-physics/` | Clean-room WorldReforge analogue: success-only vs failure-augmented grasp dynamics on a planar gripper (arXiv:2611.33925; official Apache-2.0 code not vendored; CPU, FAIL) |
 | `apps/codecmem-warp-tubelets/` | Clean-room CodecMem warp-then-tubelet memory on scrolling noise (arXiv:2612.04174; no code released; CPU, PASS) |
+| `apps/frozen-dit-tracks/` | Frozen DiT point-track readout on a CPU colour stand-in (arXiv:2612.05472; MIT tracker vendored; no DiT weights; PASS) |
 | `tracking/seen-bookmarks.json` | X bookmarks already turned into demos (`url`, `slug`, `date`) |
 | `docs/` | GitHub Pages showcase site (static HTML/CSS) |
 | `AGENTS.md` | Rules for future cloud agents |

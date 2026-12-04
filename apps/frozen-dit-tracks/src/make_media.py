@@ -147,6 +147,13 @@ def main() -> None:
     video = clip["video"]
     gt = np.asarray(clip["tracks"], dtype=np.float32)
     pred = np.asarray(preview["tracks"], dtype=np.float32)
+    queries = np.asarray(clip["queries"], dtype=np.float32)
+    for index in range(queries.shape[0]):
+        frame = int(queries[index, 0])
+        if abs(float(pred[index, frame, 0]) - float(queries[index, 2])) > 0.05:
+            raise SystemExit("preview tracks do not match the regenerated clip")
+        if abs(float(pred[index, frame, 1]) - float(queries[index, 1])) > 0.05:
+            raise SystemExit("preview tracks do not match the regenerated clip")
     argmax = np.asarray(preview["argmax_tracks"], dtype=np.float32)
     visible = np.asarray(preview["visible"], dtype=bool)
     status_path = EXP / "status.json"

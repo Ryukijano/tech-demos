@@ -46,9 +46,9 @@
           <h2>Frozen DiT tracks</h2>
           <p>Readout from Scharr &amp; Favaro, <a href="https://arxiv.org/abs/2612.05472">arXiv:2612.05472</a>. The MIT tracker is vendored. It weights attention heads, samples the source row bilinearly, and decodes a 5×5 local mean. Features here are a CPU colour stand-in, not CogVideoX. β and the visibility rule were chosen on 20 labelled synthetic clips. Seeds 0/1/2.</p>
           <ul class="facts">
-            <li>PASS: δ^x_avg 78.77 ± 7.59 (bar 60). Average Jaccard 72.93 ± 8.13 (bar 40). Argmax on the same features is 38.30. Rounding to token centres drops δ by 39.48</li>
-            <li>The 20 clips chose β = 4 and a three-frame median score above 0.25. That choice was frozen before seeds 0/1/2. It is not the paper's CogVideoX setting (β = 2, combo 0.16 / 1.0)</li>
-            <li>Breaks when the pool cannot see between token centres (δ 2.0) and when two disks share a colour (δ 9.6). Table 1's 45.21 AJ on DAVIS was not re-run. No DiT weights were downloaded</li>
+            <li>PASS on held-out clips: δ^x_avg 72.26 ± 4.62 (bar 60). Average Jaccard 63.52 ± 6.71 (bar 40). Argmax on the same features is 35.95. Rounding to token centres drops δ by 35.68</li>
+            <li>The 20 clips chose β = 4 and a raw score above 0.19. Seeds 0/1/2 are different clips, not copies of the selection set. It is not the paper's CogVideoX setting (β = 2, combo 0.16 / 1.0)</li>
+            <li>Breaks when the pool cannot see between token centres (δ 0.67) and when two disks share a colour (δ 12.2). Table 1's 45.21 AJ on DAVIS was not re-run. No DiT weights were downloaded</li>
           </ul>
           <pre><code>cd apps/frozen-dit-tracks
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
